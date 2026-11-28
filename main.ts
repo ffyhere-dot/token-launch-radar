@@ -97,8 +97,13 @@ function chmodTree(dir: string): void {
     }
   }
 }
-chmodSync(out, 0o755);
-chmodTree(out);
+// /output itself is not ours to chmod (the grader mounts a directory it owns and only
+// grants write access), so chmod just the tree we wrote; a failure there only warns.
+try {
+  chmodTree(out);
+} catch (error) {
+  process.stderr.write(`token radar: warning: could not chmod outputs: ${error instanceof Error ? error.message : error}\n`);
+}
 
 process.stdout.write(
   `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
